@@ -1,0 +1,8 @@
+package com.donix.pixelworld;
+import android.graphics.*;
+class Motion {
+ final Bitmap b; final float[] joints={.5f,.25f,.5f,.57f,.24f,.29f,.76f,.29f,.35f,.58f,.65f,.58f};
+ Motion(Bitmap b){this.b=b; for(int k=0;k<6;k++){float yy=joints[k*2+1];int y=Math.min(b.getHeight()-1,(int)(yy*b.getHeight()));int lo=b.getWidth(),hi=-1;for(int x=0;x<b.getWidth();x++)if(Color.alpha(b.getPixel(x,y))>100){lo=Math.min(lo,x);hi=Math.max(hi,x);}if(hi>lo){float f=joints[k*2];joints[k*2]=(lo+f*(hi-lo))/b.getWidth();}}}
+ void part(Canvas c,Paint p,float l,float t,float r,float bot,int j,float angle){int w=b.getWidth(),h=b.getHeight();int x0=Math.max(0,Math.min(w-1,Math.round(l*w))),y0=Math.max(0,Math.min(h-1,Math.round(t*h)));int x1=Math.max(x0+1,Math.min(w,Math.round(r*w))),y1=Math.max(y0+1,Math.min(h,Math.round(bot*h)));Rect src=new Rect(x0,y0,x1,y1);c.save();c.rotate(angle,joints[j*2]*w,joints[j*2+1]*h);c.drawBitmap(b,src,new RectF(src),p);c.restore();}
+ void draw(Canvas c,Paint p,RectF dst,int mode,float time){float wave=(float)Math.sin(time);float arm=mode==1?wave*30:mode==2?-65*(float)Math.abs(wave):mode==3?35:mode==4?wave*8:wave*3;float leg=mode==1?wave*24:mode==3?25:mode==5?wave*50:0;c.save();c.translate(dst.left,dst.top);c.scale(dst.width()/b.getWidth(),dst.height()/b.getHeight());float neck=Math.max(.12f,Math.min(.45f,joints[1])),hip=Math.max(neck+.1f,Math.min(.85f,joints[3]));float left=Math.max(.12f,Math.min(.45f,joints[4]+.08f)),right=Math.max(.55f,Math.min(.88f,joints[6]-.08f));part(c,p,0,hip,.5f,1,4,leg);part(c,p,.5f,hip,1,1,5,-leg);part(c,p,0,neck,left,hip,2,arm);part(c,p,right,neck,1,hip,3,-arm);part(c,p,left,neck,right,hip,1,0);part(c,p,0,0,1,neck,0,mode==4?wave*8:0);c.restore();}
+}
